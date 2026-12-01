@@ -320,6 +320,78 @@ nav {
   margin-top: 8px;
 }
 
+/* ── GAMES ── */
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+.game-card {
+  background: rgba(15,30,60,0.5);
+  text-decoration: none;
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  transition: background 0.2s;
+  position: relative;
+  overflow: hidden;
+  grid-column: 1 / -1;
+}
+.game-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s;
+}
+.game-card:hover { background: rgba(26,47,90,0.6); }
+.game-card:hover::after { transform: scaleX(1); }
+.game-art {
+  background:
+    radial-gradient(circle at 70% 30%, rgba(245,192,80,0.25), transparent 45%),
+    linear-gradient(160deg, #1a2f5a 0%, #0a1628 100%);
+  border-right: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 56px;
+  min-height: 180px;
+}
+.game-body {
+  padding: 32px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.game-body h3 {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--white);
+  line-height: 1.2;
+}
+.game-body p {
+  font-size: 13px;
+  color: var(--dim);
+  line-height: 1.65;
+  flex: 1;
+}
+.game-play {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--gold);
+  align-self: flex-end;
+}
+@media (max-width: 700px) {
+  .game-card { grid-template-columns: 1fr; }
+  .game-art { border-right: none; border-bottom: 1px solid var(--border); min-height: 140px; }
+}
+
 /* ── CONTACT ── */
 .contact-row {
   display: flex;
@@ -378,6 +450,7 @@ footer {
   <div class="nav-links">
     <a href="projects.html">Projects</a>
     <a href="fsae/index.html">FSAE</a>
+    <a href="#games">Games</a>
     <a href="mailto:lucasjk2004@gmail.com">Contact</a>
   </div>
 </nav>
@@ -492,6 +565,29 @@ footer {
         <span class="proj-pill">KiCad</span>
       </div>
       <div class="proj-arrow">→</div>
+    </a>
+
+  </div>
+</section>
+
+<!-- GAMES -->
+<section class="section" id="games" style="padding-top:0;">
+  <div class="section-label">Games</div>
+  <div class="games-grid">
+
+    <a class="game-card" href="games/toot-and-thwack/index.html">
+      <div class="game-art" aria-hidden="true">🎺💀🦇</div>
+      <div class="game-body">
+        <div class="proj-tag">Web Rhythm Game · 2026</div>
+        <h3>Toot &amp; Thwack</h3>
+        <p>A browser rhythm game set to my original track "Spooky Jamz." A skeleton trumpeter summons skeletons to the beat, and a trick-or-treater has to bat them away in time with the music.</p>
+        <div class="proj-pills">
+          <span class="proj-pill">JavaScript</span>
+          <span class="proj-pill">Web Audio API</span>
+          <span class="proj-pill">Original Score</span>
+        </div>
+        <div class="game-play">Play →</div>
+      </div>
     </a>
 
   </div>
