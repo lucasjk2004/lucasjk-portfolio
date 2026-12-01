@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chordinates UWB Spatial Instrument – Lucas Kang</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+@media print {
+  @page { size: 8.5in 11in portrait; margin: 0; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: avoid; }
+}
+
+/* Palette sampled from the Chordinates Electron GUI */
+:root {
+  --bg:      #0b0e13;   /* app background */
+  --panel:   #10181c;   /* side panels / cards */
+  --panel2:  #0e1418;
+  --teal:    #66d9c4;   /* primary accent */
+  --teal-lt: #75fbe1;   /* bright teal text / T1 */
+  --teal-dk: #3d7f75;   /* cube lines / borders */
+  --line:    rgba(102,217,196,0.18);
+  --red:     #ec5b70;   /* X axis / remove */
+  --pink:    #f0509e;   /* T2 */
+  --amber:   #f2c14e;   /* T3 */
+  --violet:  #7b62f0;   /* Z axis */
+  --text:    #d6e4e1;
+  --dim:     #7d9893;
+  --mono:    'DM Mono', monospace;
+}
+
+body { font-family: 'DM Sans', sans-serif; background: #050608; color: var(--text); margin: 0; }
+
+/* ── PAGE SHELL (816 × 1056 = 8.5 × 11 in) ── */
+.page {
+  width: 816px; height: 1056px; background: var(--bg);
+  margin: 0 auto 32px; display: flex; flex-direction: column;
+  overflow: hidden; position: relative;
+  background-image:
+    linear-gradient(rgba(102,217,196,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(102,217,196,0.025) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* ── HEADER ── */
+header { background: var(--panel); flex-shrink: 0; padding: 14px 22px 12px; border-bottom: 1.5px solid var(--teal); }
+.h-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.h-left { display: flex; align-items: center; gap: 14px; }
+.badge {
+  border: 1px solid var(--teal); color: var(--teal-lt); background: rgba(102,217,196,0.08);
+  font-family: var(--mono); font-size: 10.5px; font-weight: 500; letter-spacing: 1.5px;
+  padding: 5px 10px; border-radius: 4px; flex-shrink: 0; text-transform: uppercase;
+}
+.badge em { color: var(--red); font-style: normal; }
+header h1 { color: #f2f7f6; font-size: 20px; font-weight: 600; line-height: 1.15; }
+header h1 .hl { color: var(--teal-lt); font-family: var(--mono); font-weight: 500; letter-spacing: 3px; font-size: 17px; text-transform: uppercase; }
+header h1 small { display: block; font-size: 11px; font-weight: 300; color: var(--dim); margin-top: 4px; }
+.h-right { text-align: right; font-size: 10.5px; color: var(--dim); line-height: 1.75; }
+.h-right strong { color: var(--text); font-size: 11.5px; }
+.pg-label {
+  font-family: var(--mono); font-size: 9px; font-weight: 500; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--teal-dk);
+  margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line);
+}
+
+/* ── SECTION HEADER (GUI-style spaced mono labels) ── */
+.sh {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 500; letter-spacing: 3px;
+  text-transform: uppercase; padding: 6px 14px; flex-shrink: 0;
+  background: var(--panel); color: var(--teal-lt);
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  border-left: 3px solid var(--teal);
+}
+.sh.red   { color: var(--red);  border-left-color: var(--red); }
+.sh.navy, .sh.gold, .sh.teal { color: var(--teal-lt); border-left-color: var(--teal); }
+.sh.dark, .sh.slate { color: var(--dim); border-left-color: var(--teal-dk); }
+
+/* ── INTRO / TAGS ── */
+.section-pad { padding: 14px 16px; }
+.tag {
+  font-family: var(--mono); font-size: 8.5px; font-weight: 500; letter-spacing: 1.2px;
+  text-transform: uppercase; padding: 2px 7px; border-radius: 3px; white-space: nowrap;
+  vertical-align: middle; display: inline-block; margin-right: 6px; border: 1px solid;
+}
+.tag.nv { color: var(--teal-lt); border-color: var(--teal); background: rgba(102,217,196,0.1); }
+.tag.sl { color: var(--violet);  border-color: var(--violet); background: rgba(123,98,240,0.12); }
+.tag.rd { color: var(--red);     border-color: var(--red);    background: rgba(236,91,112,0.1); }
+.td { font-size: 12px; line-height: 1.65; color: var(--text); margin-bottom: 11px; }
+.td:last-child { margin-bottom: 0; }
+.td strong { color: var(--teal-lt); font-weight: 600; }
+
+/* ── SPECS TABLE ── */
+.specs-wrap { padding: 0 16px 14px; }
+.specs-wrap table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.specs-wrap thead tr { background: rgba(102,217,196,0.12); }
+.specs-wrap thead th {
+  color: var(--teal-lt); padding: 5px 8px; text-align: left;
+  font-family: var(--mono); font-weight: 500; font-size: 9.5px; letter-spacing: 1.5px; text-transform: uppercase;
+  border-bottom: 1px solid var(--teal-dk);
+}
+.specs-wrap tbody tr:nth-child(odd)  { background: rgba(255,255,255,0.025); }
+.specs-wrap tbody tr:nth-child(even) { background: transparent; }
+.specs-wrap td { padding: 4.5px 8px; border-bottom: 1px solid rgba(102,217,196,0.07); color: var(--text); }
+.specs-wrap td:first-child { font-weight: 500; }
+.specs-wrap td:last-child  { color: var(--dim); font-size: 10.5px; }
+.val { color: var(--teal-lt); font-weight: 500; font-family: var(--mono); }
+
+/* ── IMAGE CELLS ── */
+.img-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0; flex-shrink: 0; }
+.img-cell { display: flex; flex-direction: column; border: 1px solid var(--line); min-height: 0; }
+.img-wrap { background: var(--bg); display: flex; align-items: center; justify-content: center; overflow: hidden; min-height: 0; }
+.img-slot {
+  width: 100%; height: 100%; min-height: 180px; display: none; flex-direction: column;
+  align-items: center; justify-content: center; gap: 6px; border: 1.5px dashed var(--teal-dk);
+  color: var(--dim); font-size: 11px; text-align: center; padding: 12px;
+}
+.slot-tag {
+  border: 1px solid var(--teal); color: var(--teal-lt); font-family: var(--mono);
+  font-size: 9px; letter-spacing: 1px; text-transform: uppercase; padding: 2px 8px; border-radius: 2px;
+}
+.img-cap {
+  background: var(--panel); color: var(--dim); font-size: 10px; padding: 5px 12px;
+  line-height: 1.5; flex-shrink: 0; border-top: 1px solid var(--teal-dk);
+}
+.img-cap strong { color: var(--teal-lt); font-family: var(--mono); font-weight: 500; letter-spacing: 1px; margin-right: 2px; }
+
+/* block diagram: white-on-gray source, inverted so lines read light on black */
+.diagram-img { filter: invert(1) sepia(1) saturate(2.5) hue-rotate(120deg) brightness(1.05); mix-blend-mode: screen; }
+
+/* ── SIGNAL PIPELINE ── */
+.pipe { padding: 12px 14px; display: flex; flex-direction: column; gap: 7px; flex: 1; background: var(--panel2); }
+.pipe-step { display: flex; gap: 10px; align-items: flex-start; }
+.pipe-num {
+  width: 20px; height: 20px; flex-shrink: 0; border-radius: 50%;
+  border: 1px solid var(--teal); color: var(--teal-lt); background: rgba(102,217,196,0.1);
+  font-family: var(--mono); font-size: 10px; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 8px rgba(117,251,225,0.25);
+}
+.pipe-body { font-size: 11px; color: var(--dim); line-height: 1.5; }
+.pipe-body strong { color: var(--text); display: block; font-size: 11.5px; }
+.axis-map { display: flex; gap: 6px; margin-top: 5px; }
+.axis {
+  flex: 1; border-radius: 4px; padding: 5px 6px; text-align: center; border: 1px solid;
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase;
+}
+.axis b { display: block; font-size: 15px; letter-spacing: 0; }
+.axis.x { color: var(--red);    border-color: var(--red);    background: rgba(236,91,112,0.1); }
+.axis.y { color: var(--teal-lt); border-color: var(--teal);  background: rgba(102,217,196,0.1); }
+.axis.z { color: #a796ff;       border-color: var(--violet); background: rgba(123,98,240,0.14); }
+
+/* ── TWO-COL BOTTOM ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; flex: 1; min-height: 0; }
+.col-l { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+.col-r { display: flex; flex-direction: column; background: var(--panel2); }
+
+/* video */
+.vid-inner { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
+.vid-box { width: 100%; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--teal-dk); border-radius: 4px; overflow: hidden; flex-shrink: 0; }
+.vid-box video { width: 100%; height: 100%; display: block; object-fit: cover; }
+.vid-thumb { width: 100%; height: 100%; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.play-btn { width: 32px; height: 32px; border: 1px solid var(--teal); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.play-btn::after { content: ''; border: 7px solid transparent; border-left: 12px solid var(--teal-lt); margin-left: 5px; }
+.vid-note { color: var(--dim); font-size: 10px; text-align: center; line-height: 1.4; }
+.timestamps { display: flex; flex-direction: column; gap: 6px; }
+.ts-row { display: flex; gap: 8px; align-items: flex-start; }
+.ts {
+  color: var(--red); border: 1px solid rgba(236,91,112,0.5); font-size: 9px; font-family: var(--mono);
+  padding: 1px 5px; border-radius: 2px; white-space: nowrap; flex-shrink: 0; margin-top: 1px;
+}
+.ts-text { font-size: 11px; color: var(--dim); line-height: 1.5; }
+
+/* results */
+.res-inner { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.sub { font-family: var(--mono); font-size: 9px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: var(--teal); margin-bottom: 2px; }
+.pills { display: flex; flex-wrap: wrap; gap: 5px; }
+.pill { font-size: 9.5px; padding: 3px 9px; border-radius: 10px; font-family: var(--mono); border: 1px solid; }
+.pill.nv { color: var(--teal-lt); border-color: var(--teal);  background: rgba(102,217,196,0.08); }
+.pill.rd { color: var(--pink);    border-color: var(--pink);  background: rgba(240,80,158,0.08); }
+.pill.gd { color: var(--amber);   border-color: var(--amber); background: rgba(242,193,78,0.08); }
+.ack  { font-size: 11px; color: var(--dim); line-height: 1.65; }
+.ack em { color: var(--text); }
+.tools { font-size: 11px; color: var(--dim); line-height: 1.8; }
+.tools strong { color: var(--teal-lt); font-family: var(--mono); font-weight: 500; font-size: 10px; letter-spacing: 1px; }
+
+.divider { border: none; border-top: 1px solid var(--line); margin: 0; }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--panel); color: var(--dim); font-size: 10px; padding: 6px 22px;
+  display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+  border-top: 1.5px solid var(--teal); white-space: nowrap; gap: 12px;
+}
+footer strong { color: var(--teal-lt); }
+</style>
+</head>
+<body>
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║  PAGE 1 · Introduction · Block Diagram · Interface   ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<div class="page">
+
+  <header>
+    <div class="h-top">
+      <div class="h-left">
+        <div class="badge">UCI <em>·</em> EE</div>
+        <h1><span class="hl">Chordinates</span> &nbsp;UWB Spatial Musical Instrument
+          <small>Lucas Kang &nbsp;·&nbsp; lucasjk@uci.edu &nbsp;·&nbsp; UCI E-SONIC New Instrument Competition</small>
+        </h1>
+      </div>
+      <div class="h-right">
+        <strong>University of California, Irvine</strong><br>
+        B.S. Electrical Engineering &amp; B.A. Music<br>
+        Dec 2025 – Apr 2026
+      </div>
+    </div>
+    <div class="pg-label">Page 1 of 2 &nbsp;·&nbsp; Introduction &nbsp;·&nbsp; System Block Diagram &nbsp;·&nbsp; Software Interface</div>
+  </header>
+
+  <!-- INTRODUCTION -->
+  <div class="sh red">Introduction</div>
+  <div class="section-pad">
+    <div class="td">
+      <span class="tag nv">Objective</span>Build a musical instrument played by moving through space. A performer carries an ultra-wideband (UWB) tag, and its real-time 3D position inside a four-anchor volume is mapped directly to synthesis parameters, so pitch, loudness, and vibrato are controlled by where the performer stands and how they move.
+    </div>
+    <div class="td">
+      <span class="tag sl">Contribution</span>Designed the full signal chain: DS-TWR ranging firmware on ESP32 + DWM3000 modules across two independent 4-anchor systems (channels 5 and 9), a Python serial bridge with trilateration and Kalman filtering, and a React/Electron visualizer driving a Web Audio API synthesizer with a DAW-style timeline, voice stacking, and spatialization.
+    </div>
+    <div class="td">
+      <span class="tag rd">Outcome</span>Achieved <strong>~10 cm</strong> position accuracy in real time. Selected as a <strong>top-8 E-SONIC proposal</strong>, awarded <strong>$1,500</strong> in development funding, and performed live on stage at the E-SONIC showcase.
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- BLOCK DIAGRAM -->
+  <div class="sh gold">System Block Diagram</div>
+  <div style="flex-shrink:0; padding:10px 40px;">
+    <!-- Save the block diagram as "block_diagram.png" in this folder -->
+    <img src="block_diagram.png" alt="Chordinates system block diagram" class="diagram-img"
+      style="width:100%; max-height:300px; object-fit:contain; display:block;"
+      onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+    <div class="img-slot" style="min-height:240px;"><span class="slot-tag">block_diagram.png</span>Place block diagram in this folder</div>
+  </div>
+  <div class="img-cap" >
+    <strong>Fig. 1</strong> Signal chain. The UWB tag performs two-way ranging with four anchors; the ESP32 forwards ranges to the laptop, where Python solves position and React maps X, Y, Z to pitch, amplitude, and vibrato before output to the speaker.
+  </div>
+
+  <hr class="divider">
+
+  <!-- INTERFACE SCREENSHOT -->
+  <div class="sh red">Software Interface</div>
+  <div class="img-cell" style="flex:1; border:none;">
+    <div class="img-wrap" style="flex:1; background:var(--bg);">
+      <!-- "chordinates.png" in this folder -->
+      <img src="chordinates.png" alt="Chordinates UWB Synth interface"
+        style="width:100%; height:100%; object-fit:contain; display:block;"
+        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      <div class="img-slot"><span class="slot-tag">chordinates.png</span>Place interface screenshot in this folder</div>
+    </div>
+    <div class="img-cap">
+      <strong>Fig. 2</strong> UWB Synth visualizer. Three tags (T1 to T3) are tracked inside the anchor volume (A1 to A4) with live coordinates, per-tag manual XYZ control, WebSocket and Web Serial input, and a timeline for recording and editing position clips.
+    </div>
+  </div>
+
+  <footer>
+    <div><strong>Lucas Kang</strong> &nbsp;·&nbsp; lucasjk@uci.edu &nbsp;·&nbsp; (650) 666-9660 &nbsp;·&nbsp; github.com/lucasjk2004</div>
+    <div>UCI E-SONIC &nbsp;·&nbsp; Samueli School of Engineering &nbsp;·&nbsp; Dec 2025 – Apr 2026</div>
+  </footer>
+
+</div><!-- /page 1 -->
+
+
+<!-- ╔══════════════════════════════════════════════════════╗
+     ║  PAGE 2 · Pipeline · Specs · Video · Results         ║
+     ╚══════════════════════════════════════════════════════╝ -->
+<div class="page">
+
+  <header>
+    <div class="h-top">
+      <div class="h-left">
+        <div class="badge">UCI <em>·</em> EE</div>
+        <h1><span class="hl">Chordinates</span> &nbsp;UWB Spatial Musical Instrument
+          <small>Lucas Kang &nbsp;·&nbsp; lucasjk@uci.edu &nbsp;·&nbsp; UCI E-SONIC New Instrument Competition</small>
+        </h1>
+      </div>
+      <div class="h-right">
+        <strong>University of California, Irvine</strong><br>
+        B.S. Electrical Engineering &amp; B.A. Music<br>
+        Dec 2025 – Apr 2026
+      </div>
+    </div>
+    <div class="pg-label">Page 2 of 2 &nbsp;·&nbsp; Signal Pipeline &nbsp;·&nbsp; Design Specifications &nbsp;·&nbsp; Performance &amp; Results</div>
+  </header>
+
+  <!-- PIPELINE + SPECS -->
+  <div class="sh navy">Position-to-Sound Pipeline</div>
+  <div class="img-grid-2" style="height:365px; flex-shrink:0;">
+
+    <div class="img-cell" style="border-right:none;">
+      <div class="pipe">
+        <div class="pipe-step">
+          <div class="pipe-num">1</div>
+          <div class="pipe-body"><strong>DS-TWR Ranging</strong>Tag exchanges double-sided two-way ranging frames with each DWM3000 anchor, cancelling clock offset between nodes.</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">2</div>
+          <div class="pipe-body"><strong>TDMA Scheduling</strong>Anchors respond in assigned time slots; ranges are packed into a broadcast frame and sent to the ESP32.</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">3</div>
+          <div class="pipe-body"><strong>Serial Bridge</strong>ESP32 streams ranges over USB serial to a Python bridge, which serves them over WebSocket.</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">4</div>
+          <div class="pipe-body"><strong>Trilateration + Kalman</strong>Four ranges solve for (x, y, z); a Kalman filter smooths jitter while keeping motion responsive.</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">5</div>
+          <div class="pipe-body"><strong>Parameter Mapping</strong>React front end maps each axis to a Web Audio synthesis parameter:
+            <div class="axis-map">
+              <div class="axis x"><b>X</b>Pitch</div>
+              <div class="axis y"><b>Y</b>Amplitude</div>
+              <div class="axis z"><b>Z</b>Vibrato</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="img-cell" style="background: var(--panel2);">
+      <div class="sh navy" style="margin:0;">Design Specifications</div>
+      <div class="specs-wrap" style="padding: 10px 14px;">
+        <table>
+          <thead><tr><th>Parameter</th><th>Value</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Position accuracy</td><td><span class="val">~10 cm</span></td><td>Real-time 3D</td></tr>
+            <tr><td>Ranging method</td><td><span class="val">DS-TWR</span></td><td>Double-sided TWR</td></tr>
+            <tr><td>UWB module</td><td><span class="val">DWM3000</span></td><td>Qorvo</td></tr>
+            <tr><td>MCU</td><td><span class="val">ESP32</span></td><td>Tag + anchors</td></tr>
+            <tr><td>Anchors</td><td><span class="val">4 per system</span></td><td>2 independent systems</td></tr>
+            <tr><td>UWB channels</td><td><span class="val">Ch 5 · Ch 9</span></td><td>One per system</td></tr>
+            <tr><td>Localization</td><td><span class="val">Trilat. + KF</span></td><td>Python</td></tr>
+            <tr><td>Transport</td><td><span class="val">Serial → WS</span></td><td>ws://localhost:8765</td></tr>
+            <tr><td>Audio engine</td><td><span class="val">Web Audio</span></td><td>React / Electron</td></tr>
+            <tr><td>Mapped axes</td><td><span class="val">X · Y · Z</span></td><td>Pitch · Amp · Vibrato</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- VIDEO + RESULTS -->
+  <div class="two-col" style="border-top:1px solid var(--line);">
+
+    <div class="col-l">
+      <div class="sh red">Live Performance · E-SONIC</div>
+      <div class="vid-inner">
+        <div class="vid-box">
+          <!-- "demo.mp4" in this folder -->
+          <video src="demo.mp4" controls preload="metadata"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"></video>
+          <div class="vid-thumb">
+            <div class="play-btn"></div>
+            <div class="vid-note">demo.mp4 not found<br>place video in folder</div>
+          </div>
+        </div>
+        <div class="timestamps">
+          <div class="ts-row"><span class="ts">0:40</span><span class="ts-text">E-SONIC introduction on the main screen.</span></div>
+          <div class="ts-row"><span class="ts">1:00</span><span class="ts-text">Chordinates visualizer projected as the system is introduced.</span></div>
+          <div class="ts-row"><span class="ts">2:00</span><span class="ts-text">Performance begins. Performer movement across the stage drives pitch, loudness, and vibrato live.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-r">
+      <div class="sh dark">Results &amp; Acknowledgements</div>
+      <div class="res-inner">
+        <div>
+          <div class="sub">Validated Results</div>
+          <div class="pills" style="margin-top:5px;">
+            <span class="pill rd">~10 cm accuracy</span>
+            <span class="pill gd">Top-8 E-SONIC</span>
+            <span class="pill nv">$1,500 funded</span>
+            <span class="pill nv">Live stage performance</span>
+            <span class="pill rd">3-axis control</span>
+            <span class="pill nv">Dual 4-anchor systems</span>
+          </div>
+        </div>
+        <p class="ack">Designed, built, and performed by Lucas Kang for UCI's E-SONIC new instrument competition. Debugging included a uint16 overflow in broadcast frame packing, TDMA desynchronization between anchors, and a rework of the serial bridge architecture. Paired with <em>Perihelion</em>, an original EP using orbital mechanics as a compositional metaphor.</p>
+        <div>
+          <div class="sub">Tools &amp; Components</div>
+          <div class="tools" style="margin-top:4px;">
+            <strong>HW:</strong> ESP32, Qorvo DWM3000 &nbsp;·&nbsp; <strong>FW:</strong> C/C++ DS-TWR<br>
+            <strong>SW:</strong> Python, React, Electron, Vite &nbsp;·&nbsp; <strong>Audio:</strong> Web Audio API, Max/MSP
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <div><strong>Lucas Kang</strong> &nbsp;·&nbsp; lucasjk@uci.edu &nbsp;·&nbsp; (650) 666-9660 &nbsp;·&nbsp; github.com/lucasjk2004</div>
+    <div>UCI E-SONIC &nbsp;·&nbsp; Samueli School of Engineering &nbsp;·&nbsp; Dec 2025 – Apr 2026</div>
+  </footer>
+
+</div><!-- /page 2 -->
+
+</body>
+</html>
